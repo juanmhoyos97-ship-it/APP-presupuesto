@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Casa">
+<meta name="theme-color" content="#0f0f0f">
+<title>Presupuesto Casa</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f0f;
+  --surface: #1a1a1a;
+  --surface2: #242424;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f0f0;
+  --text2: #888;
+  --text3: #555;
+  --accent: #e8ff6b;
+  --accent-dim: rgba(232,255,107,0.12);
+  --danger: #ff6b6b;
+  --danger-dim: rgba(255,107,107,0.12);
+  --success: #6bffb8;
+  --success-dim: rgba(107,255,184,0.1);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overscroll-behavior: none; }
+body { display: flex; flex-direction: column; max-width: 430px; margin: 0 auto; }
+
+/* NAV */
+.nav { display: flex; padding: 0 6px; border-top: 0.5px solid var(--border); background: var(--bg); position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 0 8px; cursor: pointer; color: var(--text3); transition: color 0.15s; font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
+.nav-btn svg { width: 22px; height: 22px; }
+.nav-btn.active { color: var(--accent); }
+
+/* SCREENS */
+.screen { display: none; flex: 1; overflow-y: auto; padding: 0 16px; padding-top: 56px; padding-bottom: 80px; }
+.screen.active { display: block; }
+
+/* HEADER */
+.page-header { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: var(--bg); padding: 16px 16px 12px; z-index: 99; border-bottom: 0.5px solid var(--border); }
+.page-title { font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2); }
+
+/* REGISTER SCREEN */
+.amount-wrap { margin: 1.5rem 0 1rem; text-align: center; }
+.currency { font-size: 28px; color: var(--text3); font-weight: 300; vertical-align: top; margin-top: 8px; margin-right: 2px; }
+.amount-input { background: none; border: none; outline: none; font-size: 52px; font-weight: 300; color: var(--text); font-family: 'DM Mono', monospace; width: 220px; text-align: center; caret-color: var(--accent); }
+.amount-input::placeholder { color: var(--text3); }
+.amount-line { width: 80%; height: 0.5px; background: var(--border2); margin: 0 auto; }
+
+.field { margin-bottom: 12px; }
+.field-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.field input, .field select {
+  width: 100%; padding: 11px 14px; background: var(--surface);
+  border: 0.5px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px;
+  outline: none; appearance: none; -webkit-appearance: none;
+}
+.field input:focus, .field select:focus { border-color: var(--border2); }
+.field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+.quien-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quien-chip { padding: 9px 12px; border: 0.5px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; color: var(--text2); cursor: pointer; text-align: center; transition: all 0.12s; background: var(--surface); }
+.quien-chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+.btn-save { width: 100%; padding: 16px; background: var(--accent); color: #0f0f0f; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 20px; transition: opacity 0.15s, transform 0.1s; letter-spacing: 0.02em; }
+.btn-save:active { transform: scale(0.98); opacity: 0.9; }
+.btn-save:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* RESUMEN SCREEN */
+.mes-nav-wrap { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.mes-btn { width: 36px; height: 36px; border: 0.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text2); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all 0.12s; }
+.mes-btn:active { background: var(--surface2); }
+.mes-name { font-size: 17px; font-weight: 500; }
+
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.kpi { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px; }
+.kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text3); margin-bottom: 6px; }
+.kpi-val { font-size: 19px; font-weight: 500; font-family: 'DM Mono', monospace; }
+.kpi-val.danger { color: var(--danger); }
+.kpi-val.success { color: var(--success); }
+.kpi-val.accent { color: var(--accent); }
+
+.section-header { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 10px; margin-top: 4px; }
+
+.cat-list { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 20px; }
+.cat-item { padding: 12px 14px; border-bottom: 0.5px solid var(--border); }
+.cat-item:last-child { border-bottom: none; }
+.cat-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.cat-name { font-size: 14px; }
+.cat-vals { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--text2); }
+.cat-vals span { color: var(--text); }
+.progress-track { height: 3px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.4s ease; }
+.progress-fill.over { background: var(--danger); }
+
+.ahorro-list { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 20px; }
+.ahorro-item { padding: 14px; border-bottom: 0.5px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.ahorro-item:last-child { border-bottom: none; }
+.ahorro-left { display: flex; flex-direction: column; gap: 2px; }
+.ahorro-name { font-size: 14px; }
+.ahorro-sub { font-size: 11px; color: var(--text3); }
+.ahorro-right { text-align: right; }
+.ahorro-acum { font-size: 16px; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--success); }
+.ahorro-ppto { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+.persona-list { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 20px; }
+.persona-item { padding: 14px; border-bottom: 0.5px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.persona-item:last-child { border-bottom: none; }
+.persona-left { display: flex; flex-direction: column; gap: 3px; }
+.persona-name { font-size: 14px; font-weight: 500; }
+.persona-ppto { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.persona-right { text-align: right; display: flex; flex-direction: column; gap: 3px; align-items: flex-end; }
+.persona-gasto { font-size: 16px; font-weight: 500; font-family: 'DM Mono', monospace; }
+.persona-pct { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 20px; }
+.persona-pct.ok { background: var(--success-dim); color: var(--success); }
+.persona-pct.over { background: var(--danger-dim); color: var(--danger); }
+
+.loading { text-align: center; padding: 3rem 0; color: var(--text3); font-size: 14px; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(8px); background: var(--surface2); border: 0.5px solid var(--border2); color: var(--text); padding: 10px 20px; border-radius: 30px; font-size: 13px; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 200; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.success { border-color: var(--success); color: var(--success); }
+.toast.error { border-color: var(--danger); color: var(--danger); }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="page-title" id="page-title">Registrar gasto</div>
+</div>
+
+<!-- REGISTER -->
+<div class="screen active" id="screen-register">
+  <div class="amount-wrap">
+    <span class="currency">$</span>
+    <input class="amount-input" type="number" id="monto" placeholder="0" inputmode="decimal">
+    <div class="amount-line"></div>
+  </div>
+
+  <div class="field">
+    <div class="field-label">Fecha</div>
+    <input type="date" id="fecha">
+  </div>
+
+  <div class="field">
+    <div class="field-label">Categoría</div>
+    <select id="categoria">
+      <option value="">Seleccionar...</option>
+      <optgroup label="Gastos hogar">
+        <option>Mercado</option>
+        <option>Arriendo</option>
+        <option>Servicios</option>
+        <option>Internet</option>
+        <option>Salidas Juntos</option>
+        <option>Gasolina</option>
+        <option>Aseo casa</option>
+        <option>Cosas de la casa</option>
+      </optgroup>
+      <optgroup label="Ahorros">
+        <option>Ahorro</option>
+        <option>Ahorro Emergencia</option>
+        <option>Ahorro Viajes</option>
+      </optgroup>
+      <optgroup label="Otros">
+        <option>Viajes</option>
+        <option>Gastos privados</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="field">
+    <div class="field-label">Comercio / descripción</div>
+    <input type="text" id="comercio" placeholder="ej. Éxito, Netflix, Acueducto...">
+  </div>
+
+  <div class="field">
+    <div class="field-label">Quién pagó</div>
+    <div class="quien-wrap" id="quien-wrap">
+      <div class="quien-chip" data-quien="Valen">Valen</div>
+      <div class="quien-chip" data-quien="Manu">Manu</div>
+      <div class="quien-chip" data-quien="Ahorro">Ahorro</div>
+      <div class="quien-chip" data-quien="Ahorro Emergencia">Ah. Emergencia</div>
+      <div class="quien-chip" data-quien="Ahorro Viajes">Ah. Viajes</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="field-label">Nota (opcional)</div>
+    <input type="text" id="nota" placeholder="">
+  </div>
+
+  <button class="btn-save" id="btn-save" onclick="guardar()">Guardar</button>
+</div>
+
+<!-- RESUMEN -->
+<div class="screen" id="screen-resumen">
+  <div class="mes-nav-wrap">
+    <button class="mes-btn" onclick="cambiarMes(-1)">&#8592;</button>
+    <span class="mes-name" id="mes-label">—</span>
+    <button class="mes-btn" onclick="cambiarMes(1)">&#8594;</button>
+  </div>
+  <div id="resumen-body"><div class="loading">Cargando...</div></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-btn active" onclick="switchTab('register')" id="nav-register">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>
+    </svg>
+    Registrar
+  </div>
+  <div class="nav-btn" onclick="switchTab('resumen')" id="nav-resumen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+      <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+    </svg>
+    Resumen
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwgvsmBBas4SS0QaJQwMfTubwrnE6NsjhQy88fhXcIx6q6jqyVYI2Ulp8-GPrLuM7a0/exec';
+const SHEET_ID = '1R2G7qKX7NzpaaRKM2Pe9uef8aeASOZZ1';
+const API_KEY = 'AIzaSyAlzBlG6WuVYTM4b75KKpbD_VIXqxfdFi0';
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const CATS = ['Mercado','Arriendo','Servicios','Internet','Salidas Juntos','Gasolina','Aseo casa','Cosas de la casa'];
+
+let quienSel = '';
+let mesActual = new Date();
+
+document.getElementById('fecha').value = new Date().toISOString().split('T')[0];
+
+document.querySelectorAll('.quien-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    quienSel = chip.dataset.quien;
+    document.querySelectorAll('.quien-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+  });
+});
+
+function switchTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  document.getElementById('page-title').textContent = tab === 'register' ? 'Registrar gasto' : 'Resumen';
+  if (tab === 'resumen') cargarResumen();
+}
+
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+function fmt(n) {
+  if (!n && n !== 0) return '—';
+  return '$' + Math.round(n).toLocaleString('es-CO');
+}
+
+async function guardar() {
+  const monto = parseFloat(document.getElementById('monto').value);
+  const fecha = document.getElementById('fecha').value;
+  const cat = document.getElementById('categoria').value;
+  const comercio = document.getElementById('comercio').value.trim();
+  const nota = document.getElementById('nota').value.trim();
+
+  if (!monto || monto <= 0) { toast('Ingresa un monto', 'error'); return; }
+  if (!cat) { toast('Selecciona una categoría', 'error'); return; }
+  if (!quienSel) { toast('Selecciona quién pagó', 'error'); return; }
+
+  const btn = document.getElementById('btn-save');
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
+
+  const [y, m, d] = fecha.split('-');
+  const fechaFmt = d + '/' + m + '/' + y;
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ fecha: fechaFmt, comercio, categoria: cat, monto, quien: quienSel, descripcion: nota })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      toast('Guardado', 'success');
+      document.getElementById('monto').value = '';
+      document.getElementById('comercio').value = '';
+      document.getElementById('nota').value = '';
+      document.getElementById('categoria').value = '';
+      quienSel = '';
+      document.querySelectorAll('.quien-chip').forEach(c => c.classList.remove('active'));
+    } else {
+      toast('Error al guardar', 'error');
+    }
+  } catch(e) {
+    toast('Error de conexión', 'error');
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Guardar';
+}
+
+function cambiarMes(d) {
+  mesActual = new Date(mesActual.getFullYear(), mesActual.getMonth() + d, 1);
+  cargarResumen();
+}
+
+async function cargarResumen() {
+  const mes = mesActual.getMonth() + 1;
+  const anio = mesActual.getFullYear();
+  document.getElementById('mes-label').textContent = MESES[mes-1] + ' ' + anio;
+  document.getElementById('resumen-body').innerHTML = '<div class="loading">Cargando...</div>';
+
+  try {
+    const [gRes, rRes] = await Promise.all([
+      fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/Entrada%20de%20gastos!A:F?key=${API_KEY}`).then(r=>r.json()),
+      fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/Resumen%20!A:AK?key=${API_KEY}`).then(r=>r.json())
+    ]);
+
+    const filas = (gRes.values||[]).slice(1).filter(f => {
+      if (!f[0]) return false;
+      const p = f[0].split('/');
+      return p.length === 3 && parseInt(p[1]) === mes && parseInt(p[2]) === anio;
+    });
+
+    const resumenFilas = (rRes.values||[]).slice(2);
+    const rf = resumenFilas.find(r => parseInt(r[0]) === mes && parseInt(r[1]) === anio);
+    const gp = (i) => parseFloat((rf && rf[i] ? rf[i] : '0').toString().replace(/[,$. ]/g,'').replace(/\./g,'')) || 0;
+
+    const ppto = { 'Mercado': gp(4), 'Arriendo': gp(6), 'Servicios': gp(8), 'Internet': gp(10), 'Salidas Juntos': gp(12), 'Gasolina': gp(14), 'Aseo casa': gp(16), 'Cosas de la casa': 0 };
+    const pttoTotal = gp(20);
+    const pttoValen = gp(34), pttoManu = gp(36);
+
+    const sumCat = {}; CATS.forEach(c => sumCat[c] = 0);
+    let totalG = 0, gValen = 0, gManu = 0;
+
+    filas.forEach(f => {
+      const val = parseFloat((f[3]||'0').toString().replace(/[,$]/g,'')) || 0;
+      const cat = f[2]||'';
+      const quien = (f[4]||'').trim();
+      if (CATS.includes(cat)) { sumCat[cat] += val; totalG += val; }
+      if (quien === 'Valen') gValen += val;
+      if (quien === 'Manu') gManu += val;
+    });
+
+    const restante = pttoTotal - totalG;
+    const usoPct = pttoTotal > 0 ? Math.round(totalG / pttoTotal * 100) : 0;
+
+    let html = '';
+
+    html += `<div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Gastado</div><div class="kpi-val">${fmt(totalG)}</div></div>
+      <div class="kpi"><div class="kpi-label">Presupuesto</div><div class="kpi-val">${fmt(pttoTotal)}</div></div>
+      <div class="kpi"><div class="kpi-label">Restante</div><div class="kpi-val ${restante < 0 ? 'danger' : 'success'}">${fmt(restante)}</div></div>
+      <div class="kpi"><div class="kpi-label">Uso</div><div class="kpi-val ${usoPct > 100 ? 'danger' : usoPct > 80 ? 'accent' : ''}">${usoPct}%</div></div>
+    </div>`;
+
+    html += `<div class="section-header">Categorías</div><div class="cat-list">`;
+    CATS.forEach(cat => {
+      const g = sumCat[cat] || 0;
+      const p = ppto[cat] || 0;
+      if (g === 0 && p === 0) return;
+      const ratio = p > 0 ? Math.min(g/p, 1) : 0;
+      const over = p > 0 && g > p;
+      html += `<div class="cat-item">
+        <div class="cat-top">
+          <span class="cat-name">${cat}</span>
+          <span class="cat-vals"><span>${fmt(g)}</span>${p > 0 ? ` / ${fmt(p)}` : ''}</span>
+        </div>
+        ${p > 0 ? `<div class="progress-track"><div class="progress-fill ${over?'over':''}" style="width:${Math.round(ratio*100)}%"></div></div>` : ''}
+      </div>`;
+    });
+    html += `</div>`;
+
+    html += `<div class="section-header">Ahorros</div><div class="ahorro-list">`;
+    const ahorros = [
+      ['Ahorro',           gp(21), gp(24), gp(22)],
+      ['Ah. Emergencia',   gp(25), gp(28), gp(26)],
+      ['Ah. Viajes',       gp(29), gp(32), gp(30)],
+    ];
+    ahorros.forEach(([name, ingr, gast, pptoMes]) => {
+      const acum = ingr - gast;
+      html += `<div class="ahorro-item">
+        <div class="ahorro-left">
+          <span class="ahorro-name">${name}</span>
+          <span class="ahorro-sub">+${fmt(ingr)} este mes</span>
+        </div>
+        <div class="ahorro-right">
+          <div class="ahorro-acum">${fmt(acum >= 0 ? ingr : gast)}</div>
+          <div class="ahorro-ppto">meta ${fmt(pptoMes)}/mes</div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+
+    html += `<div class="section-header">Valen & Manu</div><div class="persona-list">`;
+    [[' Valen', gValen, pttoValen],['Manu', gManu, pttoManu]].forEach(([nombre, gasto, pptoP]) => {
+      const p = pptoP > 0 ? Math.round(gasto/pptoP*100) : null;
+      const over = p !== null && p > 100;
+      html += `<div class="persona-item">
+        <div class="persona-left">
+          <span class="persona-name">${nombre.trim()}</span>
+          <span class="persona-ppto">ppto ${fmt(pptoP)}</span>
+        </div>
+        <div class="persona-right">
+          <span class="persona-gasto">${fmt(gasto)}</span>
+          ${p !== null ? `<span class="persona-pct ${over?'over':'ok'}">${p}%</span>` : ''}
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+
+    document.getElementById('resumen-body').innerHTML = html;
+
+  } catch(e) {
+    document.getElementById('resumen-body').innerHTML = '<div class="loading">Error cargando. Verifica conexión.</div>';
+  }
+}
+</script>
+</body>
+</html>
